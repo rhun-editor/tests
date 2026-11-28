@@ -57,11 +57,40 @@ debug-continue
 wait-debug ended 60000
 wait-tests
 print-tests all
+print-results-view
 SCRIPT
 check "type=python state=paused reason=breakpoint"
 check "a = 1 : int"
 check "passed test_add id=py:tests/test_calc.py::test_add kind=test"
-# a Vitest test under js-debug (when node_modules with vitest and js-debug are at hand)
+check "test-results hidden"     # a debug run is the Debug tab's, not Test Results'
+# Test Results' Rerun repeats its own run, not the newer debug run (that is the Debug tab's)
+run <<SCRIPT
+wait 100
+cmd testing
+wait-test-items 1
+test-expand tests pyroot:.
+wait 300
+test-expand tests py:tests/test_calc.py
+wait 300
+test-select tests py:tests/test_calc.py::test_add
+test-action run
+wait 1500
+dialog yes
+wait-tests
+test-action debug
+wait 2000
+dialog yes
+wait 2000
+dialog yes
+wait-debug ended 60000
+wait-tests
+results-rerun
+wait 500
+wait-tests
+print-test-runs
+SCRIPT
+check "run=3 ext=rhun-editor/tests profile=run state=ended passed=1"
+# a Vitest test (when node_modules with vitest and js-debug are at hand)
 if [ -n "$RHUN_TEST_NODE_MODULES" ] && [ -d "$HOME/.local/share/rhun-js-debug/js-debug" ]; then
     mkdir -p "$work/proj/web" "$work/.local/share/rhun-js-debug"
     cp -R tests/fixtures/jsdemo-vitest/. "$work/proj/web/"

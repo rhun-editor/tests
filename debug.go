@@ -84,7 +84,7 @@ func debugResults(ids []string, d rhunext.DebugEnded, ok bool) []rhunext.TestRes
 			r.Messages = []rhunext.TestMessage{{Text: fmt.Sprintf("The tests exited with code %d (their output is in the Debug Console)", d.Code)}}
 		default:
 			r.State = rhunext.TestErrored
-			r.Messages = []rhunext.TestMessage{{Text: "The debug session ended before the tests did"}}
+			r.Messages = []rhunext.TestMessage{{Text: "The debug session ended without the tests' exit status: the debugger may not have started. The Debug Console says why"}}
 		}
 		rs = append(rs, r)
 	}
