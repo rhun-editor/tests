@@ -56,7 +56,7 @@ type runState struct {
 
 func main() {
 	x := &ext{runs: map[int64]*runState{}}
-	x.adapters = []adapter{newGoAdapter(), newCargoAdapter()}
+	x.adapters = []adapter{newGoAdapter(), newCargoAdapter(), newPyAdapter(), newJSAdapter()}
 	if err := rhunext.RunWith([]string{rhunext.FeatureTests, rhunext.FeatureDebug}, x); err != nil && err.Error() != "EOF" {
 		fmt.Fprintln(os.Stderr, "tests:", err)
 	}
