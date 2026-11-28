@@ -128,8 +128,9 @@ func (g *goAdapter) resolve(id string) ([]rhunext.TestItem, error) {
 			if label == "" {
 				label = filepath.Base(mod.path)
 			}
+			// the package's folder: rhun resolves it when one of its files is open (its gutter icons)
 			items = append(items, rhunext.TestItem{ID: "go:" + imp, Label: label, Kind: rhunext.TestGroup,
-				Lazy: true, Desc: imp})
+				Lazy: true, Desc: imp, Path: wire(pkgs[imp])})
 		}
 		g.mu.Unlock()
 		return items, nil
@@ -389,7 +390,8 @@ func (g *goAdapter) publish(j goJob, rep *rhunext.TestReporter) {
 			if label == "" {
 				label = filepath.Base(j.mod.path)
 			}
-			rep.AddItems("gomod:"+j.mod.path, rhunext.TestItem{ID: "go:" + imp, Label: label, Kind: rhunext.TestGroup, Desc: imp})
+			rep.AddItems("gomod:"+j.mod.path, rhunext.TestItem{ID: "go:" + imp, Label: label, Kind: rhunext.TestGroup, Desc: imp,
+				Path: wire(pkgs[imp])})
 		}
 		if tests, err := goTests(pkgs[imp], imp); err == nil && len(tests) > 0 {
 			rep.AddItems("go:"+imp, tests...)

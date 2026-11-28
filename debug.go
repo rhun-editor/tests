@@ -1,8 +1,11 @@
 package main
 
-// Debug runs: rhun asks for a run with the debug profile, and the extension starts one session of
-// its own debuggers (extension.ini: [debugger.go-test], Delve; [debugger.rust-test], lldb-dap) for
-// the selected tests with debug-start, within the run (rhun lets a debug-profile run start one).
+// Debug runs: rhun asks for a run with the debug profile, and the extension starts one session for
+// the selected tests with debug-start, within the run (rhun lets a debug-profile run start one), of
+// the Debug extension's debuggers (rhun-editor/debug; extension.ini's [needs] debuggers): Delve
+// (go) for Go, lldb-dap (c) for Rust, debugpy (python) for Python, js-debug (node) for JavaScript
+// and TypeScript. Without the Debug extension the tests still run; rhun says what to install to
+// debug them.
 // The program's output goes to the Debug Console; when the session ends its exit status becomes
 // the tests' result.
 
@@ -81,7 +84,7 @@ func debugResults(ids []string, d rhunext.DebugEnded, ok bool) []rhunext.TestRes
 			r.Messages = []rhunext.TestMessage{{Text: fmt.Sprintf("The tests exited with code %d (their output is in the Debug Console)", d.Code)}}
 		default:
 			r.State = rhunext.TestErrored
-			r.Messages = []rhunext.TestMessage{{Text: "The debug session ended before the tests did"}}
+			r.Messages = []rhunext.TestMessage{{Text: "The debug session ended without the tests' exit status: the debugger may not have started. The Debug Console says why"}}
 		}
 		rs = append(rs, r)
 	}
@@ -114,7 +117,7 @@ func (g *goAdapter) debug(x *ext, r rhunext.TestRun, ids []string, rep *rhunext.
 	g.publish(*job, rep)
 	dir := filepath.Join(job.mod.dir, filepath.FromSlash(strings.TrimPrefix(job.pkgs[0], "./")))
 	var cfg rhunext.DebugConfig
-	cfg.Set("type", rhunext.DebugStr("go-test"))
+	cfg.Set("type", rhunext.DebugStr("go"))
 	cfg.Set("request", rhunext.DebugStr("launch"))
 	cfg.Set("mode", rhunext.DebugStr("test"))
 	cfg.Set("program", rhunext.DebugStr(wire(dir)))
@@ -175,7 +178,7 @@ func (c *cargoAdapter) debug(x *ext, r rhunext.TestRun, ids []string, rep *rhune
 		return fmt.Errorf("cargo built no test binary for %s", j.target)
 	}
 	var cfg rhunext.DebugConfig
-	cfg.Set("type", rhunext.DebugStr("rust-test"))
+	cfg.Set("type", rhunext.DebugStr("c"))
 	cfg.Set("request", rhunext.DebugStr("launch"))
 	cfg.Set("program", rhunext.DebugStr(wire(exe)))
 	cfg.Set("cwd", rhunext.DebugStr(wire(j.pkg.dir)))
