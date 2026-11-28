@@ -131,8 +131,9 @@ func (p *pyAdapter) roots(project string) []rhunext.TestItem {
 	var items []rhunext.TestItem
 	for _, rel := range rels {
 		g := groups[rel]
+		// the root's folder: rhun resolves it when one of its files is open (its gutter icons)
 		items = append(items, rhunext.TestItem{ID: "pyroot:" + rel, Label: "Python: " + filepath.Base(g.dir),
-			Kind: rhunext.TestGroup, Lazy: true, Desc: p.runnerName(nil, g)})
+			Kind: rhunext.TestGroup, Lazy: true, Desc: p.runnerName(nil, g), Path: wire(g.dir)})
 	}
 	return items
 }
